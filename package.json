@@ -1,0 +1,19 @@
+{
+  "name": "pi-deepseek-search",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Minimal DeepSeek Search and Fetch API tools for Pi",
+  "keywords": ["pi-package"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/realshw/pi-deepseek-search.git"
+  },
+  "homepage": "https://github.com/realshw/pi-deepseek-search#readme",
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}
