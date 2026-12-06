@@ -31,6 +31,10 @@ export default function (pi: ExtensionAPI) {
     name: "deepseek_search",
     description:
       "Search the live web with the DeepSeek API. Supports site:, lang:, after: and before: query operators.",
+    promptGuidelines: [
+      "When you answer using deepseek_search results, cite the original sources with their titles and URLs so the user can verify each claim.",
+      "Link to the original page URL returned by deepseek_search rather than an aggregator or redirect URL.",
+    ],
     parameters: Type.Object({
       query: Type.String({ minLength: 1, maxLength: 128 }),
       count: Type.Optional(
@@ -74,6 +78,9 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "deepseek_fetch",
     description: "Read a web page as Markdown with the DeepSeek API.",
+    promptGuidelines: [
+      "When you answer using content from deepseek_fetch, cite the original page URL and title for the claims you draw from it.",
+    ],
     parameters: Type.Object({ url: Type.String({ minLength: 1, maxLength: 8192 }) }),
     renderCall(args, theme, context) {
       const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
