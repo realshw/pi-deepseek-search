@@ -2,8 +2,6 @@
 
 Minimal [DeepSeek Search & Fetch API](https://api-docs.deepseek.com/guides/search/) tools for Pi.
 
-Source: [github.com/realshw/pi-deepseek-search](https://github.com/realshw/pi-deepseek-search)
-
 | Tool | Parameters |
 |---|---|
 | `deepseek_search` | `query`, `count?`, `need_content?` |
