@@ -2,10 +2,10 @@
 
 Minimal [DeepSeek Search & Fetch API](https://api-docs.deepseek.com/guides/search/) tools for Pi.
 
-| Tool | Parameters |
-|---|---|
+| Tool              | Parameters                         |
+| ----------------- | ---------------------------------- |
 | `deepseek_search` | `query`, `count?`, `need_content?` |
-| `deepseek_fetch` | `url` |
+| `deepseek_fetch`  | `url`                              |
 
 The API key comes from Pi's standard credential resolution for the `deepseek` provider. Log in with:
 

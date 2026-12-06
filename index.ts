@@ -2,12 +2,7 @@ import type { ExtensionAPI, ExtensionToolContext } from "@earendil-works/pi-codi
 import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
-async function call(
-  ctx: ExtensionToolContext,
-  path: "search" | "fetch",
-  body: unknown,
-  signal?: AbortSignal,
-) {
+async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: unknown, signal?: AbortSignal) {
   const apiKey = await ctx.modelRegistry.getApiKeyForProvider("deepseek");
   if (!apiKey) throw new Error("DeepSeek is not authenticated.");
 
@@ -29,8 +24,7 @@ async function call(
 export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "deepseek_search",
-    description:
-      "Search the live web. Supports site:, lang:, after: and before: operators.",
+    description: "Search the live web. Supports site:, lang:, after: and before: operators.",
     promptGuidelines: [
       "Check the current date before time-sensitive deepseek_search queries and use it in the query terms.",
       "Cite deepseek_search results with the original page title and URL, not an aggregator or redirect.",
@@ -38,7 +32,11 @@ export default function (pi: ExtensionAPI) {
     parameters: Type.Object({
       query: Type.String({ minLength: 1, maxLength: 128 }),
       count: Type.Optional(
-        Type.Integer({ minimum: 1, maximum: 50, description: "Results (default 10)" }),
+        Type.Integer({
+          minimum: 1,
+          maximum: 50,
+          description: "Results (default 10)",
+        }),
       ),
       need_content: Type.Optional(Type.Boolean({ description: "Include page content" })),
     }),
@@ -71,17 +69,20 @@ export default function (pi: ExtensionAPI) {
         )
         .join("\n\n");
 
-      return { content: [{ type: "text", text: text || "No results." }], details: {} };
+      return {
+        content: [{ type: "text", text: text || "No results." }],
+        details: {},
+      };
     },
   });
 
   pi.registerTool({
     name: "deepseek_fetch",
     description: "Read a web page as Markdown.",
-    promptGuidelines: [
-      "Cite deepseek_fetch content with the original page URL and title.",
-    ],
-    parameters: Type.Object({ url: Type.String({ minLength: 1, maxLength: 8192 }) }),
+    promptGuidelines: ["Cite deepseek_fetch content with the original page URL and title."],
+    parameters: Type.Object({
+      url: Type.String({ minLength: 1, maxLength: 8192 }),
+    }),
     renderCall(args, theme, context) {
       const text = (context.lastComponent as Text | undefined) ?? new Text("", 0, 0);
       let line = theme.fg("toolTitle", theme.bold("deepseek_fetch"));
