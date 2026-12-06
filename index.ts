@@ -32,6 +32,7 @@ export default function (pi: ExtensionAPI) {
     description:
       "Search the live web. Supports site:, lang:, after: and before: operators.",
     promptGuidelines: [
+      "Check the current date before time-sensitive deepseek_search queries and use it in the query terms.",
       "Cite deepseek_search results with the original page title and URL, not an aggregator or redirect.",
     ],
     parameters: Type.Object({
