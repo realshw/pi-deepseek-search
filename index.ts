@@ -30,15 +30,14 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "deepseek_search",
     description:
-      "Search the live web with the DeepSeek API. Supports site:, lang:, after: and before: query operators.",
+      "Search the live web. Supports site:, lang:, after: and before: operators.",
     promptGuidelines: [
-      "When you answer using deepseek_search results, cite the original sources with their titles and URLs so the user can verify each claim.",
-      "Link to the original page URL returned by deepseek_search rather than an aggregator or redirect URL.",
+      "Cite deepseek_search results with the original page title and URL, not an aggregator or redirect.",
     ],
     parameters: Type.Object({
       query: Type.String({ minLength: 1, maxLength: 128 }),
       count: Type.Optional(
-        Type.Integer({ minimum: 1, maximum: 50, description: "Results to return (default 10)" }),
+        Type.Integer({ minimum: 1, maximum: 50, description: "Results (default 10)" }),
       ),
       need_content: Type.Optional(Type.Boolean({ description: "Include page content" })),
     }),
@@ -77,9 +76,9 @@ export default function (pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "deepseek_fetch",
-    description: "Read a web page as Markdown with the DeepSeek API.",
+    description: "Read a web page as Markdown.",
     promptGuidelines: [
-      "When you answer using content from deepseek_fetch, cite the original page URL and title for the claims you draw from it.",
+      "Cite deepseek_fetch content with the original page URL and title.",
     ],
     parameters: Type.Object({ url: Type.String({ minLength: 1, maxLength: 8192 }) }),
     renderCall(args, theme, context) {
