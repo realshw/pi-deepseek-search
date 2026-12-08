@@ -2,6 +2,16 @@ import type { ExtensionAPI, ExtensionToolContext } from "@earendil-works/pi-codi
 import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
+// Errors use the OpenAI-compatible shape { error: { message, type, param, code } }, where `param` is always null.
+function apiError(data: any, status: number) {
+  const error = data?.error;
+  const message = typeof error === "string" ? error : typeof error?.message === "string" ? error.message.trim() : "";
+  const code = typeof error?.code === "string" ? error.code : typeof error?.type === "string" ? error.type : "";
+
+  if (!message) return new Error(`DeepSeek returned HTTP ${status}.`);
+  return new Error(`DeepSeek ${status}: ${message}${code && !message.includes(code) ? ` (${code})` : ""}`);
+}
+
 async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: unknown, signal?: AbortSignal) {
   const apiKey = await ctx.modelRegistry.getApiKeyForProvider("deepseek");
   if (!apiKey) throw new Error("DeepSeek is not authenticated.");
@@ -23,14 +33,24 @@ async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: u
     throw new Error(`Cannot reach DeepSeek: ${reason}`);
   }
 
-  let data: any;
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error(`DeepSeek returned invalid JSON (HTTP ${response.status}).`);
+  const raw = await response.text();
+  if (!raw.trim()) {
+    throw new Error(
+      response.ok ? "DeepSeek returned an empty response." : `DeepSeek returned HTTP ${response.status}.`,
+    );
   }
 
-  if (!response.ok) throw new Error(data?.error?.message ?? `DeepSeek returned HTTP ${response.status}.`);
+  let data: any;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    if (response.ok) throw new Error(`DeepSeek returned invalid JSON (HTTP ${response.status}).`);
+    // Proxy or gateway may answer with HTML instead of the documented JSON error.
+    const hint = raw.replace(/\s+/g, " ").trim().slice(0, 200);
+    throw new Error(`DeepSeek returned HTTP ${response.status}: ${hint}`);
+  }
+
+  if (!response.ok) throw apiError(data, response.status);
   return data;
 }
 
