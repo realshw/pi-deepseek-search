@@ -6,18 +6,31 @@ async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: u
   const apiKey = await ctx.modelRegistry.getApiKeyForProvider("deepseek");
   if (!apiKey) throw new Error("DeepSeek is not authenticated.");
 
-  const response = await fetch(`https://api.deepseek.com/v1/tools/${path}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://api.deepseek.com/v1/tools/${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Cannot reach DeepSeek: ${reason}`);
+  }
 
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error?.message ?? `HTTP ${response.status}`);
+  let data: any;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`DeepSeek returned invalid JSON (HTTP ${response.status}).`);
+  }
+
+  if (!response.ok) throw new Error(data?.error?.message ?? `DeepSeek returned HTTP ${response.status}.`);
   return data;
 }
 
@@ -61,7 +74,9 @@ export default function (pi: ExtensionAPI) {
     },
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const data = await call(ctx, "search", params, signal);
-      const text = (data.results ?? [])
+      if (!Array.isArray(data?.results)) throw new Error("DeepSeek search returned an unexpected response.");
+
+      const text = data.results
         .map(
           (result: any, index: number) =>
             `${index + 1}. ${result.title}\n${result.url}\n${result.summary || result.snippet || ""}` +
@@ -98,6 +113,8 @@ export default function (pi: ExtensionAPI) {
     },
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const data = await call(ctx, "fetch", params, signal);
+      if (typeof data?.content !== "string") throw new Error("DeepSeek fetch returned no content.");
+
       return { content: [{ type: "text", text: data.content }], details: {} };
     },
   });
