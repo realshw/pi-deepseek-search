@@ -57,6 +57,7 @@ async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: u
 export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "deepseek_search",
+    label: "DeepSeek Search",
     description: "Search the live web. Supports site:, lang:, after: and before: operators.",
     promptGuidelines: [
       "Check the current date before time-sensitive deepseek_search queries and use it in the query terms.",
@@ -113,6 +114,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.registerTool({
     name: "deepseek_fetch",
+    label: "DeepSeek Fetch",
     description: "Read a web page as Markdown.",
     promptGuidelines: ["Cite deepseek_fetch content with the original page URL and title."],
     parameters: Type.Object({
