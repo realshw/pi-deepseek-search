@@ -10,7 +10,6 @@
     "type": "git",
     "url": "git+https://github.com/realshw/pi-deepseek-search.git"
   },
-  "homepage": "https://github.com/realshw/pi-deepseek-search#readme",
   "pi": {
     "extensions": [
       "./index.ts"

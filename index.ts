@@ -2,7 +2,6 @@ import type { ExtensionAPI, ExtensionToolContext } from "@earendil-works/pi-codi
 import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
-// Errors use the OpenAI-compatible shape { error: { message, type, param, code } }, where `param` is always null.
 function apiError(data: any, status: number) {
   const { message, code } = data?.error ?? {};
 
