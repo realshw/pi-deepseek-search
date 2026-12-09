@@ -4,9 +4,7 @@ import { Type } from "typebox";
 
 // Errors use the OpenAI-compatible shape { error: { message, type, param, code } }, where `param` is always null.
 function apiError(data: any, status: number) {
-  const error = data?.error;
-  const message = typeof error === "string" ? error : typeof error?.message === "string" ? error.message.trim() : "";
-  const code = typeof error?.code === "string" ? error.code : typeof error?.type === "string" ? error.type : "";
+  const { message, code } = data?.error ?? {};
 
   if (!message) return new Error(`DeepSeek returned HTTP ${status}.`);
   return new Error(`DeepSeek ${status}: ${message}${code && !message.includes(code) ? ` (${code})` : ""}`);
@@ -34,20 +32,13 @@ async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: u
   }
 
   const raw = await response.text();
-  if (!raw.trim()) {
-    throw new Error(
-      response.ok ? "DeepSeek returned an empty response." : `DeepSeek returned HTTP ${response.status}.`,
-    );
-  }
-
   let data: any;
   try {
     data = JSON.parse(raw);
   } catch {
-    if (response.ok) throw new Error(`DeepSeek returned invalid JSON (HTTP ${response.status}).`);
     // Proxy or gateway may answer with HTML instead of the documented JSON error.
     const hint = raw.replace(/\s+/g, " ").trim().slice(0, 200);
-    throw new Error(`DeepSeek returned HTTP ${response.status}: ${hint}`);
+    throw new Error(`DeepSeek returned HTTP ${response.status}${hint ? `: ${hint}` : "."}`);
   }
 
   if (!response.ok) throw apiError(data, response.status);
@@ -95,12 +86,12 @@ export default function (pi: ExtensionAPI) {
     },
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
       const data = await call(ctx, "search", params, signal);
-      if (!Array.isArray(data?.results)) throw new Error("DeepSeek search returned an unexpected response.");
+      if (!Array.isArray(data?.results)) throw new Error("DeepSeek search returned no results.");
 
       const text = data.results
         .map(
           (result: any, index: number) =>
-            `${index + 1}. ${result.title}\n${result.url}\n${result.summary || result.snippet || ""}` +
+            `${index + 1}. ${result.title}\n${result.url}\n${result.summary ?? ""}` +
             `${result.content ? `\n\n${result.content}` : ""}`,
         )
         .join("\n\n");
