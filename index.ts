@@ -44,7 +44,7 @@ async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: u
   return data;
 }
 
-export default function (pi: ExtensionAPI) {
+function registerTools(pi: ExtensionAPI) {
   pi.registerTool({
     name: "deepseek_search",
     label: "DeepSeek Search",
@@ -129,5 +129,16 @@ export default function (pi: ExtensionAPI) {
 
       return { content: [{ type: "text", text: data.content }], details: {} };
     },
+  });
+}
+
+export default function (pi: ExtensionAPI) {
+  pi.on("session_start", async (_event, ctx) => {
+    if (await ctx.modelRegistry.getApiKeyForProvider("deepseek")) return registerTools(pi);
+
+    // Without a DeepSeek key both tools always fail, so leave them unregistered.
+    const message = "Skipping DeepSeek Search and Fetch: no API key. Run /login deepseek.";
+    if (ctx.hasUI) ctx.ui.notify(message, "warning");
+    else process.stderr.write(`deepseek-search: ${message}\n`);
   });
 }
