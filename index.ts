@@ -35,7 +35,7 @@ async function call(ctx: ExtensionToolContext, path: "search" | "fetch", body: u
   try {
     data = JSON.parse(raw);
   } catch {
-    // Proxy or gateway may answer with HTML instead of the documented JSON error.
+    // Proxy or gateway may answer with HTML instead of JSON.
     const hint = raw.replace(/\s+/g, " ").trim().slice(0, 200);
     throw new Error(`DeepSeek returned HTTP ${response.status}${hint ? `: ${hint}` : "."}`);
   }
