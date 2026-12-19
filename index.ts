@@ -143,7 +143,7 @@ function resultMeta(result: any): string {
   return parts.length > 0 ? `\n${parts.join(" | ")}` : "";
 }
 
-function registerTools(pi: ExtensionAPI) {
+export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "deepseek_search",
     label: "DeepSeek Search",
@@ -226,8 +226,4 @@ function registerTools(pi: ExtensionAPI) {
       return { content: [{ type: "text", text: `${header}\n\n${data.content}` }], details: {} };
     },
   });
-}
-
-export default function (pi: ExtensionAPI) {
-  registerTools(pi);
 }
