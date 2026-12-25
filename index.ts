@@ -150,10 +150,7 @@ export default function (pi: ExtensionAPI) {
     description:
       "Search the live web and return ranked results. Supports site:, -site:, lang:, after:, before:, quoted phrases, and exclusions.",
     promptSnippet: "Search the live web",
-    promptGuidelines: [
-      "Use deepseek_search for web searches.",
-      "When citing a deepseek_search result, include its original page title and URL.",
-    ],
+    promptGuidelines: ["When citing a deepseek_search result, include its original page title and URL."],
     parameters: Type.Object({
       query: Type.String({
         minLength: 1,
@@ -205,10 +202,7 @@ export default function (pi: ExtensionAPI) {
     label: "DeepSeek Fetch",
     description: "Fetch a web page and return its title and content as Markdown.",
     promptSnippet: "Fetch a web page as Markdown",
-    promptGuidelines: [
-      "Use deepseek_fetch to read a web page as Markdown.",
-      "When citing a page fetched with deepseek_fetch, include its original URL and title.",
-    ],
+    promptGuidelines: ["When citing a page fetched with deepseek_fetch, include its original URL and title."],
     parameters: Type.Object({
       url: Type.String({
         minLength: 1,
