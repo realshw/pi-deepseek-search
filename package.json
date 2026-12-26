@@ -1,5 +1,5 @@
 {
-  "name": "pi-deepseek-search",
+  "name": "deepseek-search",
   "version": "0.1.0",
   "type": "module",
   "description": "DeepSeek web search and page fetch tools for Pi",
@@ -8,7 +8,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/realshw/pi-deepseek-search.git"
+    "url": "git+https://github.com/realshw/deepseek-search.git"
   },
   "pi": {
     "extensions": [
